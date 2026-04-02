@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">藥品庫存</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>藥品</th><th>庫存</th><th>警戒值</th><th>狀態</th></tr></thead>
+            <tbody>
+              {% for m in rows %}
+              <tr>
+                <td>{{ m.name }}</td>
+                <td>{{ m.stock_qty }} {{ m.unit }}</td>
+                <td>{{ m.alert_qty }} {{ m.unit }}</td>
+                <td>
+                  {% if m.stock_qty <= m.alert_qty %}
+                  <span class="badge text-bg-danger">快用完</span>
+                  {% else %}
+                  <span class="badge text-bg-success">正常</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card mb-4">
+      <div class="card-header">新增藥品異動</div>
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-2"><label class="form-label">藥品</label><select class="form-select" name="medicine_id">{% for m in rows %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}</select></div>
+          <div class="mb-2"><label class="form-label">異動類型</label><select class="form-select" name="txn_type"><option value="in">入庫</option><option value="dispatch">出隊攜帶</option><option value="usage">現場使用</option><option value="out">報廢/其他出庫</option></select></div>
+          <div class="mb-2"><label class="form-label">數量</label><input class="form-control" name="quantity" type="number" value="1" min="1"></div>
+          <div class="mb-2"><label class="form-label">地點</label><select class="form-select" name="location_id"><option value="">不指定</option>{% for loc in locations %}<option value="{{ loc.id }}">{{ loc.name }}</option>{% endfor %}</select></div>
+          <div class="mb-2"><label class="form-label">備註</label><textarea class="form-control" name="note"></textarea></div>
+          <button class="btn btn-success">儲存異動</button>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">最近藥品異動</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead><tr><th>時間</th><th>藥品</th><th>類型</th><th>數量</th><th>地點</th></tr></thead>
+            <tbody>
+            {% for t in txns %}
+              <tr>
+                <td>{{ t.created_at.strftime('%m-%d %H:%M') }}</td>
+                <td>{{ t.medicine.name }}</td>
+                <td>{{ t.txn_type }}</td>
+                <td>{{ t.quantity }}</td>
+                <td>{{ t.location.name if t.location else '' }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-3">尚無紀錄</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

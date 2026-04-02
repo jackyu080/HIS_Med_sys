@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">病患資料</div>
+      <div class="card-body">
+        <div><strong>病歷號：</strong>{{ patient.chart_no }}</div>
+        <div><strong>姓名：</strong>{{ patient.name }}</div>
+        <div><strong>性別：</strong>{{ patient.gender or '' }}</div>
+        <div><strong>生日：</strong>{{ patient.birth_date or '' }}</div>
+        <div><strong>電話：</strong>{{ patient.phone or '' }}</div>
+        <div class="mt-2"><strong>過敏史：</strong><br>{{ patient.allergies or '—' }}</div>
+        <div class="mt-2"><strong>慢性病史：</strong><br>{{ patient.chronic_history or '—' }}</div>
+      </div>
+    </div>
+    <div class="card mt-4">
+      <div class="card-header">新增看診紀錄</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('main.visit_new', patient_id=patient.id) }}">
+          <div class="mb-2"><label class="form-label">服務地點</label><select class="form-select" name="location_id">{% for loc in locations %}<option value="{{ loc.id }}">{{ loc.name }}</option>{% endfor %}</select></div>
+          <div class="mb-2"><label class="form-label">看診類型</label><select class="form-select" name="visit_type"><option>初診</option><option>複診</option></select></div>
+          <div class="mb-2"><label class="form-label">主訴</label><textarea class="form-control" name="chief_complaint"></textarea></div>
+          <div class="mb-2"><label class="form-label">診斷</label><textarea class="form-control" name="diagnosis"></textarea></div>
+          <div class="mb-2"><label class="form-label">治療方式</label><textarea class="form-control" name="treatment"></textarea></div>
+          <div class="mb-2"><label class="form-label">記錄者</label><input class="form-control" name="recorder"></div>
+          <button class="btn btn-success">新增看診紀錄</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">歷次看診紀錄</div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for v in patient.visits|sort(attribute='created_at', reverse=True) %}
+          <a class="list-group-item list-group-item-action" href="{{ url_for('main.visit_detail', visit_id=v.id) }}">
+            <div class="d-flex justify-content-between">
+              <strong>{{ v.created_at.strftime('%Y-%m-%d %H:%M') }}｜{{ v.visit_type }}</strong>
+              <span>{{ v.location.name }}</span>
+            </div>
+            <div class="text-muted">主訴：{{ v.chief_complaint or '—' }}</div>
+          </a>
+          {% else %}
+          <div class="p-3 text-muted">尚無看診紀錄</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

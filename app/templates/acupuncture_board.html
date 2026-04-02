@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">針灸留針看板</h3>
+  <div class="text-muted">到時請按「拔針完成」</div>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0" id="needle-table">
+      <thead><tr><th>病患</th><th>地點</th><th>部位</th><th>開始時間</th><th>預計拔針</th><th>倒數</th><th>操作</th></tr></thead>
+      <tbody>
+      {% for s in rows %}
+        <tr data-remaining="{{ s.remaining_seconds }}">
+          <td>{{ s.visit.patient.name }}</td>
+          <td>{{ s.visit.location.name }}</td>
+          <td>{{ s.points }}</td>
+          <td>{{ s.start_time.strftime('%H:%M:%S') }}</td>
+          <td>{{ s.due_time.strftime('%H:%M:%S') }}</td>
+          <td class="countdown"></td>
+          <td>
+            <form method="post" action="{{ url_for('main.acupuncture_remove', session_id=s.id) }}">
+              <button class="btn btn-sm btn-danger">拔針完成</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">目前沒有待拔針紀錄</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function formatSeconds(total) {
+  const sign = total < 0 ? '-' : '';
+  total = Math.abs(total);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return sign + [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+}
+function refreshCountdown() {
+  document.querySelectorAll('#needle-table tbody tr[data-remaining]').forEach(row => {
+    let remain = parseInt(row.dataset.remaining || '0', 10);
+    const cell = row.querySelector('.countdown');
+    cell.textContent = formatSeconds(remain);
+    cell.classList.remove('late','soon');
+    if (remain < 0) cell.classList.add('late');
+    else if (remain <= 300) cell.classList.add('soon');
+    row.dataset.remaining = remain - 1;
+  });
+}
+refreshCountdown();
+setInterval(refreshCountdown, 1000);
+</script>
+{% endblock %}

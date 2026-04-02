@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">病患管理</h3>
+  <a class="btn btn-success" href="{{ url_for('main.patient_new') }}">新增病患</a>
+</div>
+<form class="row g-2 mb-3">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="輸入姓名、病歷號、電話"></div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">搜尋</button></div>
+</form>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>病歷號</th><th>姓名</th><th>性別</th><th>電話</th><th>建立時間</th></tr></thead>
+      <tbody>
+        {% for p in rows %}
+        <tr>
+          <td><a href="{{ url_for('main.patient_detail', patient_id=p.id) }}">{{ p.chart_no }}</a></td>
+          <td>{{ p.name }}</td>
+          <td>{{ p.gender or '' }}</td>
+          <td>{{ p.phone or '' }}</td>
+          <td>{{ p.created_at.strftime('%Y-%m-%d') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-3">沒有資料</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

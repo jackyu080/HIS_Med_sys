@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card card-kpi"><div class="card-body"><div class="text-muted">病患總數</div><div class="fs-2 fw-bold">{{ patients_count }}</div></div></div></div>
+  <div class="col-md-3"><div class="card card-kpi"><div class="card-body"><div class="text-muted">今日看診</div><div class="fs-2 fw-bold">{{ visits_today }}</div></div></div></div>
+  <div class="col-md-3"><div class="card card-kpi"><div class="card-body"><div class="text-muted">針灸中</div><div class="fs-2 fw-bold">{{ active_needles }}</div></div></div></div>
+  <div class="col-md-3"><div class="card card-kpi"><div class="card-body"><div class="text-muted">缺藥警示</div><div class="fs-2 fw-bold">{{ low_medicines|length }}</div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">缺藥提醒</div>
+      <div class="card-body">
+        {% if low_medicines %}
+          <ul class="mb-0">
+          {% for m in low_medicines %}
+            <li>{{ m.name }}：剩 {{ m.stock_qty }} {{ m.unit }}，警戒值 {{ m.alert_qty }}</li>
+          {% endfor %}
+          </ul>
+        {% else %}
+          <div class="text-muted">目前沒有低於警戒值的藥品。</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between"><span>最近看診紀錄</span><a class="btn btn-sm btn-success" href="{{ url_for('main.patient_new') }}">新增病患</a></div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead><tr><th>時間</th><th>病患</th><th>類型</th><th>地點</th></tr></thead>
+            <tbody>
+            {% for v in recent_visits %}
+              <tr>
+                <td>{{ v.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td><a href="{{ url_for('main.visit_detail', visit_id=v.id) }}">{{ v.patient.name }}</a></td>
+                <td>{{ v.visit_type }}</td>
+                <td>{{ v.location.name }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-3">尚無資料</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

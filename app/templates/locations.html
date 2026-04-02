@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3 class="mb-3">服務據點</h3>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>#</th><th>名稱</th><th>地址</th><th>啟用</th></tr></thead>
+      <tbody>
+      {% for loc in rows %}
+        <tr>
+          <td>{{ loc.id }}</td>
+          <td>{{ loc.name }}</td>
+          <td>{{ loc.address or '' }}</td>
+          <td>{{ '是' if loc.is_active else '否' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

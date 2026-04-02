@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">看診紀錄</div>
+      <div class="card-body">
+        <div><strong>病患：</strong><a href="{{ url_for('main.patient_detail', patient_id=visit.patient.id) }}">{{ visit.patient.name }}</a></div>
+        <div><strong>地點：</strong>{{ visit.location.name }}</div>
+        <div><strong>類型：</strong>{{ visit.visit_type }}</div>
+        <div><strong>時間：</strong>{{ visit.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+        <hr>
+        <div><strong>主訴：</strong><br>{{ visit.chief_complaint or '—' }}</div>
+        <div class="mt-2"><strong>診斷：</strong><br>{{ visit.diagnosis or '—' }}</div>
+        <div class="mt-2"><strong>治療方式：</strong><br>{{ visit.treatment or '—' }}</div>
+        <div class="mt-2"><strong>記錄者：</strong>{{ visit.recorder or '—' }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card mb-4">
+      <div class="card-header">新增針灸紀錄</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('main.acupuncture_new', visit_id=visit.id) }}">
+          <div class="mb-2"><label class="form-label">針灸部位</label><textarea class="form-control" name="points" placeholder="例：合谷（左）、足三里（雙側）" required></textarea></div>
+          <div class="mb-2"><label class="form-label">留針分鐘</label><input class="form-control" name="retain_minutes" type="number" value="15"></div>
+          <div class="mb-2"><label class="form-label">施作人</label><input class="form-control" name="operator"></div>
+          <div class="mb-2"><label class="form-label">備註</label><textarea class="form-control" name="note"></textarea></div>
+          <button class="btn btn-success">開始留針</button>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">本次針灸紀錄</div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for s in visit.acupuncture_sessions|sort(attribute='start_time', reverse=True) %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between">
+              <strong>{{ s.points }}</strong>
+              <span>{{ s.status }}</span>
+            </div>
+            <div class="small text-muted">{{ s.start_time.strftime('%Y-%m-%d %H:%M') }}｜{{ s.retain_minutes }} 分｜{{ s.operator or '未填' }}</div>
+          </div>
+          {% else %}
+          <div class="p-3 text-muted">尚無針灸紀錄</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
